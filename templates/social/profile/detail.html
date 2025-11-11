@@ -1,0 +1,57 @@
+{% extends 'social/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Профиль: {{ profile_user.username }}</h2>
+
+    {% if user.is_authenticated and user != profile_user %}
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'toggle_follow' profile_user.username %}"
+               class="btn {% if is_following %}btn-outline-danger{% else %}btn-primary{% endif %}">
+                {% if is_following %}
+                    Отписаться
+                {% else %}
+                    Подписаться
+                {% endif %}
+            </a>
+
+            {% if friendship_incoming and friendship_incoming.status == 'pending' %}
+                <a href="{% url 'send_friend_request' profile_user.username %}" class="btn btn-success">
+                    Принять заявку
+                </a>
+            {% elif friendship_outgoing and friendship_outgoing.status == 'pending' %}
+                <a href="{% url 'send_friend_request' profile_user.username %}" class="btn btn-outline-secondary">
+                    Отменить заявку
+                </a>
+            {% elif is_friend %}
+                <a href="{% url 'send_friend_request' profile_user.username %}" class="btn btn-outline-danger">
+                    Удалить из друзей
+                </a>
+            {% else %}
+                <a href="{% url 'send_friend_request' profile_user.username %}" class="btn btn-outline-primary">
+                    Добавить в друзья
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<div class="mb-3">
+    <a href="{% url 'followers' profile_user.username %}" class="text-decoration-none">
+        Подписчики: {{ profile_user.followers.count }}
+    </a> |
+    <a href="{% url 'following' profile_user.username %}" class="text-decoration-none">
+        Подписки: {{ profile_user.following.count }}
+    </a>
+</div>
+
+{% if posts %}
+    {% for post in posts %}
+        {% include 'social/partials/post_card.html' %}
+    {% endfor %}
+{% else %}
+    <p class="text-muted">У пользователя нет постов.</p>
+{% endif %}
+
+{% endblock %}

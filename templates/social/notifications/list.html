@@ -1,0 +1,17 @@
+{% extends 'social/base.html' %}
+{% block content %}
+<h2>Уведомления</h2>
+<div class="list-group">
+  {% for n in notifications %}
+    <div class="list-group-item">
+      <strong>{{ n.actor.username }}</strong> {{ n.verb }}
+      <small class="text-muted">{{ n.timestamp|date:"d.m.Y H:i" }}</small>
+      {% if not n.is_read %}
+        <span class="badge bg-primary">Новое</span>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>Нет уведомлений.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'social/base.html' %}
+{% block content %}
+<h2>Сообщения</h2>
+<div class="list-group">
+  {% for user in conversations %}
+    {% if user != request.user %}
+      <a href="{% url 'conversation' user.username %}" class="list-group-item list-group-item-action">
+        {{ user.username }}
+      </a>
+    {% endif %}
+  {% empty %}
+    <p>Нет сообщений.</p>
+  {% endfor %}
+</div>
+{% endblock %}

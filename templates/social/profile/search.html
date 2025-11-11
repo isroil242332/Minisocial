@@ -1,0 +1,58 @@
+{% extends 'social/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Поиск пользователей</h2>
+</div>
+
+<form method="get" class="mb-4">
+    <div class="input-group">
+        <input type="text" class="form-control" placeholder="Введите имя пользователя" name="q" value="{{ query }}">
+        <button class="btn btn-primary" type="submit">Искать</button>
+    </div>
+</form>
+
+{% if results %}
+    <div class="list-group">
+        {% for user_result in results %}
+            <div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <a href="{% url 'profile' user_result.username %}" class="fw-semibold text-decoration-none">
+                        {{ user_result.username }}
+                    </a>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'toggle_follow' user_result.username %}"
+                       class="btn btn-sm {% if user_result.id in following_ids %}btn-outline-danger{% else %}btn-primary{% endif %}">
+                        {% if user_result.id in following_ids %}
+                            Отписаться
+                        {% else %}
+                            Подписаться
+                        {% endif %}
+                    </a>
+
+                    {% if user_result.id in incoming_friend_requests %}
+                        <a href="{% url 'send_friend_request' user_result.username %}" class="btn btn-sm btn-success">
+                            Принять заявку
+                        </a>
+                    {% elif user_result.id in pending_friend_requests %}
+                        <a href="{% url 'send_friend_request' user_result.username %}" class="btn btn-sm btn-outline-secondary">
+                            Отменить заявку
+                        </a>
+                    {% elif user_result.id in friend_ids %}
+                        <a href="{% url 'send_friend_request' user_result.username %}" class="btn btn-sm btn-outline-danger">
+                            Удалить из друзей
+                        </a>
+                    {% else %}
+                        <a href="{% url 'send_friend_request' user_result.username %}" class="btn btn-sm btn-outline-primary">
+                            Добавить в друзья
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% elif query %}
+    <p class="text-muted">Пользователи не найдены.</p>
+{% endif %}
+{% endblock %}

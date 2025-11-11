@@ -1,0 +1,57 @@
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+            <strong><a href="{% url 'profile' post.author.username %}" class="text-decoration-none">{{ post.author.username }}</a></strong>
+            <small class="text-muted ms-2">{{ post.created_at|date:"d.m.Y H:i" }}</small>
+        </div>
+        <p>{{ post.content }}</p>
+        {% if post.image %}
+            <img src="{{ post.image.url }}" class="img-fluid rounded mb-2" style="max-height: 400px; object-fit: cover;">
+        {% endif %}
+
+        <!-- Лайки -->
+        <form method="post"
+              action="{% url 'like_post' post.id %}"
+              class="d-inline like-form"
+              data-post-id="{{ post.id }}">
+            {% csrf_token %}
+            <button type="submit"
+                    class="btn btn-sm {% if user in post.likes.all %}btn-danger{% else %}btn-outline-danger{% endif %} like-btn">
+                ❤️ <span class="like-count">{{ post.likes.count }}</span>
+            </button>
+        </form>
+
+        <!-- Комментарии -->
+        <div class="mt-2">
+            {% for comment in post.comments.all %}
+                <div class="mb-1">
+                    <small><strong>{{ comment.author.username }}</strong>: {{ comment.content }}</small>
+                </div>
+            {% empty %}
+                <small class="text-muted">Нет комментариев</small>
+            {% endfor %}
+        </div>
+
+        <!-- Форма комментария -->
+        {% if user.is_authenticated %}
+        <form method="post"
+              action="{% url 'add_comment' post.id %}"
+              class="comment-form mt-2"
+              data-post-id="{{ post.id }}">
+            {% csrf_token %}
+            <div class="input-group">
+                <input type="text" name="content" class="form-control" placeholder="Ваш комментарий..." maxlength="500">
+                <button class="btn btn-outline-secondary" type="submit">Отправить</button>
+            </div>
+        </form>
+        {% endif %}
+
+        <!-- Управление постом -->
+        {% if user == post.author %}
+            <div class="mt-2">
+                <a href="{% url 'post_edit' post.pk %}" class="btn btn-sm btn-outline-secondary">Редактировать</a>
+                <a href="{% url 'post_delete' post.pk %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+            </div>
+        {% endif %}
+    </div>
+</div>

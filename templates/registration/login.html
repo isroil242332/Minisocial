@@ -1,0 +1,18 @@
+{% extends 'social/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Вход</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary">Войти</button>
+                </form>
+                <p class="mt-2"><a href="{% url 'register' %}">Нет аккаунта? Зарегистрируйтесь</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
